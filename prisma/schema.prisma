@@ -1,0 +1,60 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Student {
+  id               Int          @id @default(autoincrement())
+  citizen_id       String       @unique             // ใช้ login
+  password         String?                             // hash password
+  laser_code       String?                             // เลขหลังบัตร
+  title            String
+  firstname        String
+  middlename       String?
+  lastname         String
+  birthdate        DateTime
+  province         String
+  school           String
+  email            String       @unique
+  gap_score        Float?
+  math_score       Float?
+  sci_score        Float?
+
+  isRegistered     Boolean      @default(false)     // true เมื่อสมัครเสร็จ
+
+  // --- Phase 2 ---
+  phase2_file_path String?                             // เช่น "img2/xxxx.pdf"
+  phase2_status    PhaseStatus @default(PENDING)
+  exam_number      String?                             // เลขสอบ
+  exam_room        String?                             // ที่นั่งสอบ
+  exam_location    String?                             // สถานที่สอบ
+
+  // --- Phase 3 ---
+  phase3_file_path String?
+  phase3_status    PhaseStatus @default(NONE)
+
+  // --- ยืนยัน / สละสิทธิ์ ---
+  result_status    ResultStatus @default(WAITING)     // WAITING / CONFIRMED / CANCELLED
+
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+// --- ENUM สำหรับสถานะ Phase 2/3 ---
+enum PhaseStatus {
+  NONE          // ยังไม่ถึง Phase
+  PENDING       // รอตรวจสอบ
+  APPROVED      // อนุมัติแล้ว
+  REJECTED      // เอกสารไม่ถูกต้อง
+}
+
+// --- ENUM สำหรับสถานะยืนยันสิทธิ์ ---
+enum ResultStatus {
+  WAITING       // รอประกาศผล
+  CONFIRMED     // ยืนยันสิทธิ์
+  CANCELLED     // สละสิทธิ์
+}

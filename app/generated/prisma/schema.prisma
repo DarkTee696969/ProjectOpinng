@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                Int          @id @default(autoincrement())
+  citizen_id        String       @unique
+  citizen_back_code String
+  title             String
+  firstname         String
+  middlename        String?
+  lastname          String
+  birthdate         DateTime
+  province          String
+  school            String
+  email             String       @unique
+  password          String
+  gpa               Float
+  math_score        Int
+  sci_score         Int
+  createdAt         DateTime     @default(now())
+  documents         Document[]
+  finalStatus       FinalStatus?
+}
+
+model Document {
+  id         Int       @id @default(autoincrement())
+  user       User      @relation(fields: [userId], references: [id])
+  userId     Int
+  phase      Int
+  fileUrl    String
+  status     DocStatus @default(PENDING)
+  uploadedAt DateTime  @default(now())
+}
+
+enum DocStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum FinalStatus {
+  CONFIRMED
+  CANCELLED
+  NONE
+}

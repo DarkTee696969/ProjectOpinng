@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  student-app:
+    build: .
+    container_name: DBS
+    ports:
+      - "3001:3000"
+    env_file: .env
+    depends_on:
+      - db
+    command: ["npm", "run", "dev"]
+
+  db:
+    image: postgres:16
+    container_name: DBSS
+    restart: always
+    environment:
+      POSTGRES_USER: darktee
+      POSTGRES_PASSWORD: tee24
+      POSTGRES_DB: admission
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  adminer:
+    image: adminer
+    container_name: adminer2
+    restart: always
+    ports:
+      - "8180:8080"
+
+volumes:
+  pgdata:
